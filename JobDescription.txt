@@ -1,0 +1,43 @@
+About the job
+🚀 #CloudNative AI (Software) Engineer Internship (#Remote) 
+Are you passionate about LLMs, AI assisted s/w development and testing? We are looking for motivated developers for a paid internship position, where you will leverage AI-powered software development for our cutting-edge SaaS applications
+🎯 ROLE OVERVIEW
+Remote position working on backend s/w development for AI cloud based , novel SaaS applications
+Duration: 3 months internship. Extendible based on performance and job requirements
+Stipend (Pay) : First month (4 weeks) will be a probationary period, where stipend will be 5000 ₹ per month, after successful and satisfactory performance in the probationary period, the intern will be offered a pay of 10,000 ₹ per month for the remainder of the internship contract. 
+Stipend Boost after 3 months of proven performance, skillsets  
+
+🎓 REQUIRED QUALIFICATIONS
+B.Tech/M.Sc in Computer Science, AI, Data Science, or related field
+Proven Ability to leverage AI powered software development with CoPilot or AntiGravity or Claude
+Preference for fresh graduates but open to motivated final-year students
+Must have experience building APIs using python (Eg: FastAPI)
+Strong foundation in Python and / or NodeJS (ideally proficiency in both) and s/w testing
+Must have handled CRUD operations in any cloud DB (Eg: Mongo, FireStore).
+Prior experience in deployment of APIs or lambda functions in cloud (Firebase ideally or DigitalOcean)
+Good exposure or familiarity with Github, Bash (Shell scripting)
+Good exposure to Cloud Computing (Eg: GCP, which is our preferred cloud environment ) 
+Front-End Dev skills (eg: NextJS)
+Good Presentation abilities of the development work done using AI tools like OpenMontage
+
+💪 WHAT WE ARE LOOKING FOR
+Self-motivated individuals eager to explore AI-driven s/w development
+Strong problem-solving skills and ability to work independently
+#Evaluation and Testing of AI generated code and generating reports / presentations (Noob Vibe Coding is not preferred )
+Excellent communication and presentation skills in English
+Responsive and proactive in remote collaboration and prompt respectful communication
+Access to a personal computer/laptop (BYOD)
+Minimum availability: 40 hours/week
+
+🌟 Unique ASSESSMENT PROCESS
+🚫 No interviews, no quizzes – Just show us your skills!
+Take-home assessment (24 hrs to complete)
+Focus on AI model integration, cloud deployment and backend engineering
+
+📈 WHAT YOU WILL GAIN
+Portfolio-worthy projects in AI, LLMs, and Software Dev.
+Exposure to AI-assisted software engineering
+Hands-on experience with real-world AI-powered applications
+Potential for internship extensions and networking opportunities
+
+💼 HOW to APPLY?👉 If you're passionate about cutting edge backend s/w development work, Fillout this form → https://lnkd.in/dtNi6Gqh---*This is an exciting opportunity for interns or freshers from college aspiring to become an AI Engineer. Applications will be processed on FCFS basis
