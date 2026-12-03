@@ -256,6 +256,7 @@ def verify_google_id_token(
             raw_id_token,
             google_auth_requests.Request(),
             audience=client_id,
+            clock_skew_in_seconds=10,
         )
     except Exception as exc:
         raise HTTPException(

@@ -93,10 +93,12 @@ uvicorn mcp_server.http_server:app --reload --port 8001
 Run two separate **Google Gemini API** voice/chat terminals (User A and User B) and focus each window with Windows Voice Typing (`Win+H`):
 ```bash
 # Terminal 1 (User A)
-python -m mcp_server.gemini_agent --mcp-url http://localhost:8001/mcp --mcp-key "<USER_A_MCP_KEY>" --gemini-key "<GEMINI_API_KEY>"
+python -m mcp_server.gemini_agent --env-file .env.user_a
 
 # Terminal 2 (User B)
-python -m mcp_server.gemini_agent --mcp-url http://localhost:8001/mcp --mcp-key "<USER_B_MCP_KEY>" --gemini-key "<GEMINI_API_KEY>"
+python -m mcp_server.gemini_agent --env-file .env.user_b
+```
+*(Or pass `--mcp-url`, `--mcp-key`, `--gemini-key`, and `--model` directly; defaults to `gemini-3.5-flash-lite` with automatic fallback to `gemini-3.1-flash-lite` and `gemini-3-flash-preview`.)*
 ```
 
 ---

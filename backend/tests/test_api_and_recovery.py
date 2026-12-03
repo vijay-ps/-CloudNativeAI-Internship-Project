@@ -470,3 +470,123 @@ def test_token_refresh_and_revoked_relink(test_env) -> None:
         )
         assert r_relink.status_code == 401
         assert r_relink.json()["code"] == "GOOGLE_RELINK_REQUIRED"
+
+
+def test_stale_lock_recovery_and_taken_suggestion_before_save(test_env) -> None:
+    app, settings, storage, fake_google, clock = test_env
+    from backend.calendar.google_client import deterministic_google_event_id
+    from backend.storage.base import CalendarLockRecord, OperationRecord
+
+    # 1. Simulate a crashed earlier create whose Google write landed with sc_op marker
+    #    while its calendar_lock expired without releasing.
+    stale_op_id = "create_stale_op_123"
+    stale_marker = f"sc:{stale_op_id}"
+    stale_event_id = deterministic_google_event_id(
+        settings.shared_calendar_id, "sub_a", "crashed-key-1"
+    )
+    fake_google.seed_event(
+        {
+            "id": stale_event_id,
+            "summary": "Recovered After Crash",
+            "start": {"dateTime": "2026-12-10T09:30:00+05:30"},
+            "end": {"dateTime": "2026-12-10T10:30:00+05:30"},
+            "extendedProperties": {
+                "private": {
+                    "sc_op": stale_marker,
+                    "sc_actor": "sub_a",
+                    "sc_source": "web",
+                }
+            },
+        }
+    )
+
+    async def _seed_stale_lock():
+        now = clock()
+        await storage.create_or_get_pending_operation(
+            OperationRecord(
+                op_id=stale_op_id,
+                idempotency_key="crashed-key-1",
+                actor_sub="sub_a",
+                operation="create",
+                payload_hash="hash_stale",
+                status="unresolved",
+                provider_event_id=stale_event_id,
+                recovery_marker=stale_marker,
+                intended_summary={"timeZone": "Asia/Kolkata"},
+                expires_at=now + timedelta(hours=24),
+                created_at=now - timedelta(minutes=2),
+                updated_at=now - timedelta(minutes=2),
+            )
+        )
+        await storage.acquire_calendar_lock(
+            calendar_id=settings.shared_calendar_id,
+            operation_id=stale_op_id,
+            actor_sub="sub_a",
+            now=now - timedelta(minutes=2),
+            ttl_seconds=25,
+            pending_event_id=stale_event_id,
+            pending_operation="create",
+            recovery_marker=stale_marker,
+        )
+
+    asyncio.run(_seed_stale_lock())
+
+    with TestClient(app) as client:
+        # User A creates 14:30-15:30; this first recovers & unlocks the stale lock, then succeeds!
+        r_a = client.post(
+            "/events",
+            headers={"Authorization": "Bearer mcp_key_a", "Idempotency-Key": "after-recovery-a"},
+            json={
+                "title": "A Core Slot",
+                "start": "2026-12-10T14:30:00+05:30",
+                "end": "2026-12-10T15:30:00+05:30",
+                "timeZone": "Asia/Kolkata",
+            },
+        )
+        assert r_a.status_code == 201
+        stale_op_after = asyncio.run(storage.get_operation(stale_op_id))
+        assert stale_op_after is not None and stale_op_after.status == "completed"
+
+        # 2. Taken suggestion before save: B conflicts at 14:00-15:00 and gets 13:30 & 15:30.
+        r_b_conflict = client.post(
+            "/events",
+            headers={"Authorization": "Bearer mcp_key_b", "Idempotency-Key": "b-conflict-1"},
+            json={
+                "title": "B Sync",
+                "start": "2026-12-10T14:00:00+05:30",
+                "end": "2026-12-10T15:00:00+05:30",
+                "timeZone": "Asia/Kolkata",
+            },
+        )
+        assert r_b_conflict.status_code == 409
+        alt_1530 = r_b_conflict.json()["alternatives"][1]
+
+        # Before B confirms, A snatches 15:30-16:30!
+        r_a_snatch = client.post(
+            "/events",
+            headers={"Authorization": "Bearer mcp_key_a", "Idempotency-Key": "a-snatch"},
+            json={
+                "title": "A Snatched",
+                "start": alt_1530["start"],
+                "end": alt_1530["end"],
+                "timeZone": alt_1530["timeZone"],
+            },
+        )
+        assert r_a_snatch.status_code == 201
+
+        # B submits the stale/unreserved suggestion -> live check rejects with fresh 409!
+        r_b_retry = client.post(
+            "/events",
+            headers={"Authorization": "Bearer mcp_key_b", "Idempotency-Key": "b-taken-alt"},
+            json={
+                "title": "B Sync",
+                "start": alt_1530["start"],
+                "end": alt_1530["end"],
+                "timeZone": alt_1530["timeZone"],
+            },
+        )
+        assert r_b_retry.status_code == 409
+        assert r_b_retry.json()["code"] == "SCHEDULE_CONFLICT"
+        assert all(
+            a["start"] != alt_1530["start"] for a in r_b_retry.json()["alternatives"]
+        )

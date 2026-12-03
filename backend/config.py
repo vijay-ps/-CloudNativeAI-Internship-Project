@@ -40,6 +40,7 @@ class Settings(BaseSettings):
 
     storage_backend: Literal["firestore", "memory"] = "firestore"
     firestore_project_id: str = ""
+    google_application_credentials: str = ""
     firestore_credentials_json: str = ""
 
     token_encryption_key: str = ""

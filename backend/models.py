@@ -51,6 +51,24 @@ class EventUpdateRequest(BaseModel):
 class NormalizedEvent(BaseModel):
     """Canonical event representation returned to both web UI and MCP clients."""
 
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "id": "sc_evt_01j9x7m2k3p4q5r6s7t8u9v0",
+                "title": "Design Sync",
+                "start": "2026-12-04T14:00:00+05:30",
+                "end": "2026-12-04T15:00:00+05:30",
+                "timeZone": "Asia/Kolkata",
+                "description": "Review API contracts and conflict UX",
+                "ownerLabel": "User A",
+                "source": "web",
+                "etag": '"etag-42"',
+                "allDay": False,
+                "canEdit": True,
+            }
+        }
+    )
+
     id: str
     title: str
     start: str

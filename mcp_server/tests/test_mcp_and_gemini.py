@@ -302,6 +302,46 @@ async def test_gemini_agent_loads_skill_and_wires_mcp_session() -> None:
     )
     reply = await agent.send_message("Schedule Design Sync from 2 to 3 PM")
     assert "User A" in reply
-    assert captured["model"] == "gemini-2.5-flash"
+    assert captured["model"] == "gemini-3.5-flash-lite"
     assert len(captured["config"].tools) == 1
     assert "whoami" in captured["config"].system_instruction
+
+
+@pytest.mark.asyncio
+async def test_gemini_agent_retries_and_falls_back_on_503() -> None:
+    attempts: list[str] = []
+
+    class FlakyChat:
+        def __init__(self, model_name: str, history=None) -> None:
+            self.model_name = model_name
+            self.history = history or ["prior_turn"]
+
+        def get_history(self, curated: bool = True):
+            return self.history
+
+        async def send_message(self, prompt: str):
+            attempts.append(self.model_name)
+            if self.model_name == "gemini-3.5-flash-lite":
+                raise RuntimeError("503 UNAVAILABLE: high demand")
+            return SimpleNamespace(text=f"Booked via {self.model_name}: {prompt}")
+
+    class FakeChats:
+        def create(self, *, model: str, config: Any, history: Any = None):
+            return FlakyChat(model, history=history)
+
+    fake_genai_client = SimpleNamespace(aio=SimpleNamespace(chats=FakeChats()))
+    fake_session = MagicMock(spec=ClientSession)
+    fake_session.list_tools = AsyncMock(return_value=SimpleNamespace(tools=[]))
+
+    agent = GeminiCalendarAgent(
+        gemini_client=fake_genai_client,  # type: ignore[arg-type]
+        mcp_session=fake_session,
+        retry_delay_seconds=0.0,
+    )
+    reply = await agent.send_message("2")
+    assert attempts == [
+        "gemini-3.5-flash-lite",
+        "gemini-3.5-flash-lite",
+        "gemini-3.1-flash-lite",
+    ]
+    assert reply == "Booked via gemini-3.1-flash-lite: 2"

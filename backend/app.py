@@ -1,5 +1,19 @@
 from __future__ import annotations
 
+import importlib.util
+import sys
+import types
+from pathlib import Path
+
+# Support Vercel deployments where Root Directory is set to `backend/`, and
+# ensure `backend/` itself is not on sys.path ahead of stdlib (`backend/calendar/` vs stdlib `calendar`).
+_backend_dir = Path(__file__).resolve().parent
+sys.path = [p for p in sys.path if Path(p or ".").resolve() != _backend_dir]
+if importlib.util.find_spec("backend") is None:
+    _pkg = types.ModuleType("backend")
+    _pkg.__path__ = [str(_backend_dir)]
+    sys.modules["backend"] = _pkg
+
 import logging
 import secrets
 import time
@@ -53,6 +67,7 @@ def create_storage(settings: Settings) -> StorageBackend:
     return FirestoreStorage(
         project_id=settings.firestore_project_id,
         credentials_json=settings.firestore_credentials_json,
+        credentials_path=settings.google_application_credentials,
     )
 
 

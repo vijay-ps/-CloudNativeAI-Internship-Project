@@ -1,5 +1,16 @@
 from __future__ import annotations
 
+import importlib.util
+import sys
+import types
+from pathlib import Path
+
+# Support Vercel deployments where Root Directory is set to `mcp_server/`
+if importlib.util.find_spec("mcp_server") is None:
+    _pkg = types.ModuleType("mcp_server")
+    _pkg.__path__ = [str(Path(__file__).resolve().parent)]
+    sys.modules["mcp_server"] = _pkg
+
 import contextvars
 import json
 import os

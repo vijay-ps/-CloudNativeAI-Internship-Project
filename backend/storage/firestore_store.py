@@ -43,9 +43,11 @@ class FirestoreStorage:
         *,
         project_id: str,
         credentials_json: str = "",
+        credentials_path: str = "",
     ) -> None:
         self._project_id = project_id
         self._credentials_json = credentials_json
+        self._credentials_path = credentials_path
         self._client: firestore.AsyncClient | None = None
 
     @property
@@ -56,6 +58,13 @@ class FirestoreStorage:
                 creds = service_account.Credentials.from_service_account_info(info)
                 self._client = firestore.AsyncClient(
                     project=self._project_id, credentials=creds
+                )
+            elif self._credentials_path.strip():
+                creds = service_account.Credentials.from_service_account_file(
+                    self._credentials_path.strip()
+                )
+                self._client = firestore.AsyncClient(
+                    project=self._project_id or creds.project_id, credentials=creds
                 )
             else:
                 self._client = firestore.AsyncClient(project=self._project_id or None)

@@ -13,7 +13,12 @@ from google.genai import types
 from mcp import ClientSession
 from mcp.client.streamable_http import streamablehttp_client
 
-DEFAULT_MODEL = "gemini-2.5-flash"
+DEFAULT_MODEL = "gemini-3.5-flash-lite"
+DEFAULT_FALLBACK_MODELS = (
+    "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite",
+    "gemini-3-flash-preview",
+)
 SKILL_PATHS = [
     Path(__file__).resolve().parent.parent / ".agents" / "skills" / "shared-calendar" / "SKILL.md",
     Path(__file__).resolve().parent.parent / "skills" / "shared-calendar" / "SKILL.md",
@@ -42,24 +47,83 @@ class GeminiCalendarAgent:
         mcp_session: ClientSession,
         model: str = DEFAULT_MODEL,
         system_instruction: str | None = None,
+        fallback_models: tuple[str, ...] = DEFAULT_FALLBACK_MODELS,
+        retry_delay_seconds: float = 0.8,
     ) -> None:
         self.gemini_client = gemini_client
         self.mcp_session = mcp_session
         self.model = model
         self.system_instruction = system_instruction or load_skill_instructions()
-        self._chat = self.gemini_client.aio.chats.create(
-            model=self.model,
-            config=types.GenerateContentConfig(
-                system_instruction=self.system_instruction,
-                tools=[self.mcp_session],
-                temperature=0.1,
-            ),
+        self.fallback_models = tuple(
+            dict.fromkeys([model, *fallback_models])
+        )
+        self.retry_delay_seconds = retry_delay_seconds
+        self._chat = self._create_chat(self.model)
+
+    def _create_chat(self, model_name: str, history: list[Any] | None = None) -> Any:
+        config = types.GenerateContentConfig(
+            system_instruction=self.system_instruction,
+            tools=[self.mcp_session],
+            temperature=0.1,
+        )
+        if history:
+            return self.gemini_client.aio.chats.create(
+                model=model_name,
+                config=config,
+                history=history,
+            )
+        return self.gemini_client.aio.chats.create(
+            model=model_name,
+            config=config,
+        )
+
+    def _snapshot_history(self) -> list[Any]:
+        if hasattr(self._chat, "get_history"):
+            try:
+                return list(self._chat.get_history(curated=True))
+            except TypeError:
+                return list(self._chat.get_history())
+            except Exception:
+                return []
+        return []
+
+    @staticmethod
+    def _is_transient_capacity_error(exc: Exception) -> bool:
+        code = getattr(exc, "code", None)
+        if code in (429, 500, 502, 503, 504):
+            return True
+        text = str(exc).upper()
+        return any(
+            token in text
+            for token in ("503", "UNAVAILABLE", "RESOURCE_EXHAUSTED", "429", "HIGH DEMAND")
         )
 
     async def send_message(self, prompt: str) -> str:
-        """Send a user turn (typed or voice-dictated) and return Gemini's response."""
-        response = await self._chat.send_message(prompt)
-        return response.text or ""
+        """Send a user turn (typed or voice-dictated) with transient 503 retry & model fallback."""
+        history_snapshot = self._snapshot_history()
+        candidate_models = [self.model] + [
+            m for m in self.fallback_models if m != self.model
+        ]
+        last_exc: Exception | None = None
+
+        for idx, candidate in enumerate(candidate_models):
+            if idx > 0:
+                self.model = candidate
+                self._chat = self._create_chat(candidate, history=history_snapshot)
+
+            for attempt in range(2):
+                try:
+                    response = await self._chat.send_message(prompt)
+                    return response.text or ""
+                except Exception as exc:
+                    if not self._is_transient_capacity_error(exc):
+                        raise
+                    last_exc = exc
+                    if attempt == 0 and self.retry_delay_seconds > 0:
+                        await asyncio.sleep(self.retry_delay_seconds)
+
+        assert last_exc is not None
+        raise last_exc
 
 
 async def run_interactive_cli(
@@ -131,9 +195,24 @@ async def run_interactive_cli(
 
 
 def main() -> None:
+    pre_parser = argparse.ArgumentParser(add_help=False)
+    pre_parser.add_argument(
+        "--env-file",
+        default="",
+        help="Optional path to a user-specific env file (e.g. .env.user_a)",
+    )
+    pre_args, _ = pre_parser.parse_known_args()
     load_dotenv()
+    if pre_args.env_file:
+        load_dotenv(pre_args.env_file, override=True)
+
     parser = argparse.ArgumentParser(
         description="Run the Shared Google Calendar Gemini API agent connected over Streamable HTTP MCP."
+    )
+    parser.add_argument(
+        "--env-file",
+        default="",
+        help="Optional path to a user-specific env file (e.g. .env.user_a)",
     )
     parser.add_argument(
         "--mcp-url",
