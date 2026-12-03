@@ -264,9 +264,18 @@ def create_app(
 
     @app.get("/auth/google/callback", tags=["auth"])
     async def auth_google_callback(
-        code: str = Query(...),
-        state: str = Query(...),
+        code: str | None = Query(default=None),
+        state: str | None = Query(default=None),
+        error: str | None = Query(default=None),
     ):
+        if error or not code or not state:
+            from urllib.parse import urlencode
+
+            reason = error or "missing_code"
+            return RedirectResponse(
+                url=f"{cfg.frontend_origin.rstrip('/')}/?{urlencode({'auth_error': reason})}",
+                status_code=302,
+            )
         now = service.now()
         user, redirect_to = await exchange_and_verify_google_code(
             code=code,

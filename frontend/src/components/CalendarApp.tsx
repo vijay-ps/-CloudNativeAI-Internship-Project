@@ -81,6 +81,16 @@ export function CalendarApp() {
   }, []);
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const oauthErr = params.get("auth_error");
+    if (oauthErr) {
+      setAuthError(
+        oauthErr === "access_denied"
+          ? "Google sign-in was cancelled."
+          : `Google sign-in failed (${oauthErr}).`
+      );
+      window.history.replaceState({}, "", window.location.pathname);
+    }
     void loadSession();
   }, [loadSession]);
 
