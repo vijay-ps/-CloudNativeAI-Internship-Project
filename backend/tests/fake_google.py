@@ -5,8 +5,8 @@ from copy import deepcopy
 from datetime import datetime
 from typing import Any
 
-from backend.calendar.conflict import parse_rfc3339_instant
-from backend.calendar.google_client import GoogleUpstreamError, RefreshedToken
+from backend.scheduling.conflict import parse_rfc3339_instant
+from backend.scheduling.google_client import GoogleUpstreamError, RefreshedToken
 
 
 class FakeGoogleCalendarClient:

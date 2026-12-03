@@ -5,10 +5,8 @@ import sys
 import types
 from pathlib import Path
 
-# Support Vercel deployments where Root Directory is set to `backend/`, and
-# ensure `backend/` itself is not on sys.path ahead of stdlib (`backend/calendar/` vs stdlib `calendar`).
+# Support Vercel deployments where Root Directory is set to `backend/`.
 _backend_dir = Path(__file__).resolve().parent
-sys.path = [p for p in sys.path if Path(p or ".").resolve() != _backend_dir]
 if importlib.util.find_spec("backend") is None:
     _pkg = types.ModuleType("backend")
     _pkg.__path__ = [str(_backend_dir)]
@@ -34,8 +32,8 @@ from backend.auth.security import (
     resolve_actor,
     validate_mutation_origin,
 )
-from backend.calendar.google_client import GoogleCalendarClient, HttpxGoogleCalendarClient
-from backend.calendar.service import CalendarService, ServiceError
+from backend.scheduling.google_client import GoogleCalendarClient, HttpxGoogleCalendarClient
+from backend.scheduling.service import CalendarService, ServiceError
 from backend.config import Settings, get_settings
 from backend.models import (
     ActorContext,

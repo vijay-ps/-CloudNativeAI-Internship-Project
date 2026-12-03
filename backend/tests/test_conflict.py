@@ -5,7 +5,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from backend.calendar.conflict import (
+from backend.scheduling.conflict import (
     TimeInterval,
     ValidationError,
     find_conflicts,

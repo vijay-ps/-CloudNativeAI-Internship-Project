@@ -4,6 +4,11 @@ A multi-user Shared Google Calendar application with real-time timezone-aware co
 
 > **Strict UI Boundary:** The Next.js web application contains **zero** AI chatbots, prompt boxes, or LLM widgets. It is strictly a visual shared calendar and manual event scheduler. All natural-language and voice scheduling runs through **Google Gemini** (`google-genai` Gemini API client or Gemini Apps connected to `/mcp`) using the `shared-calendar` skill.
 
+## Live Vercel Deployments
+- **Frontend Web App**: https://shared-calendar-web-alpha.vercel.app
+- **Backend Scheduling API**: https://shared-calendar-api.vercel.app
+- **Remote Streamable HTTP MCP Server**: https://shared-calendar-mcp.vercel.app/mcp
+
 ---
 
 ## Architecture
@@ -35,7 +40,7 @@ A multi-user Shared Google Calendar application with real-time timezone-aware co
 
 ## Repository Layout
 
-- `backend/` — FastAPI scheduling service (`app.py`, `config.py`, `models.py`, `auth/security.py`, `calendar/conflict.py`, `calendar/google_client.py`, `calendar/service.py`, `storage/firestore_store.py`, `storage/memory_store.py`, `scripts/provision_mcp_key.py`, `tests/`)
+- `backend/` — FastAPI scheduling service (`app.py`, `config.py`, `models.py`, `auth/security.py`, `scheduling/conflict.py`, `scheduling/google_client.py`, `scheduling/service.py`, `storage/firestore_store.py`, `storage/memory_store.py`, `scripts/provision_mcp_key.py`, `tests/`)
 - `frontend/` — Next.js 15 + React 19 + TypeScript + FullCalendar day/week scheduling UI (`src/components/CalendarApp.tsx`, `src/components/EventEditorModal.tsx`, `src/lib/api.ts`, `src/lib/timezone.ts`, `next.config.ts`)
 - `mcp_server/` — Shared MCP tool module (`tools.py`, `client.py`), stateless Streamable HTTP `/mcp` ASGI server (`http_server.py`, `vercel.json`), and interactive **Google Gemini API** agent (`gemini_agent.py`)
 - `.agents/skills/shared-calendar/SKILL.md` & `skills/shared-calendar/SKILL.md` — Gemini Skill specification

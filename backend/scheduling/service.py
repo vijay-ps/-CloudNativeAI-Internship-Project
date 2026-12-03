@@ -8,7 +8,7 @@ from typing import Any, Callable, Literal
 from zoneinfo import ZoneInfo
 
 from backend.auth.security import get_valid_google_access_token
-from backend.calendar.conflict import (
+from backend.scheduling.conflict import (
     TimeInterval,
     ValidationError,
     business_window_for_instant,
@@ -19,7 +19,7 @@ from backend.calendar.conflict import (
     suggest_same_day_alternatives,
     validate_event_fields,
 )
-from backend.calendar.google_client import (
+from backend.scheduling.google_client import (
     GoogleCalendarClient,
     GoogleUpstreamError,
     deterministic_google_event_id,

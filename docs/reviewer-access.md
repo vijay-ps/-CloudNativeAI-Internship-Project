@@ -8,7 +8,7 @@
    - GCP Console **OAuth Consent Screen -> Test Users**
    - `READONLY_USER_EMAILS` environment variable on the Vercel backend
    - Shared Google Calendar viewer list (*See all event details*)
-3. Open the live Vercel frontend URL and click **Sign in with Google**.
+3. Open the live Vercel frontend URL (https://shared-calendar-web-alpha.vercel.app) and click **Sign in with Google**.
 4. The reviewer signs in cleanly as a read-only member (`role = "readonly"`) and can inspect live events, timezone conversions, ownership badges, and automatic 5-second sync against Google Calendar.
 
 ## Option 2: Multi-User Verification

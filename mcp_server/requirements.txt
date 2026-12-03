@@ -1,6 +1,6 @@
 mcp==1.26.0
 httpx==0.28.1
-pydantic==2.10.6
+pydantic==2.11.10
 google-genai==1.69.0
 uvicorn==0.34.0
 starlette==0.45.3

@@ -14,7 +14,7 @@ from fastapi import HTTPException, Request
 from google.auth.transport import requests as google_auth_requests
 from google.oauth2 import id_token as google_id_token
 
-from backend.calendar.google_client import GoogleCalendarClient, GoogleUpstreamError
+from backend.scheduling.google_client import GoogleCalendarClient, GoogleUpstreamError
 from backend.config import Settings
 from backend.models import ActorContext
 from backend.storage.base import OAuthStateRecord, StorageBackend, UserRecord

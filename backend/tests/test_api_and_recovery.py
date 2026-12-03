@@ -474,7 +474,7 @@ def test_token_refresh_and_revoked_relink(test_env) -> None:
 
 def test_stale_lock_recovery_and_taken_suggestion_before_save(test_env) -> None:
     app, settings, storage, fake_google, clock = test_env
-    from backend.calendar.google_client import deterministic_google_event_id
+    from backend.scheduling.google_client import deterministic_google_event_id
     from backend.storage.base import CalendarLockRecord, OperationRecord
 
     # 1. Simulate a crashed earlier create whose Google write landed with sc_op marker
