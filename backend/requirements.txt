@@ -1,11 +1,11 @@
 fastapi==0.115.6
 uvicorn==0.34.0
-pydantic==2.10.6
+pydantic==2.11.10
 pydantic-settings==2.7.1
 httpx==0.28.1
 cryptography==44.0.1
 google-cloud-firestore==2.20.0
-google-auth==2.38.0
+google-auth==2.49.1
 PyJWT==2.10.1
 tzdata==2025.1
 pytest==8.3.4
