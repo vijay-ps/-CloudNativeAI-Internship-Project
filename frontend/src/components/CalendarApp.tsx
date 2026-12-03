@@ -283,7 +283,7 @@ export function CalendarApp() {
           </a>
           <p className="auth-footnote">
             Strictly a manual shared calendar &mdash; natural-language and voice scheduling run
-            via Google Gemini MCP.
+            via Claude Desktop / Gemini MCP.
           </p>
         </div>
       </main>

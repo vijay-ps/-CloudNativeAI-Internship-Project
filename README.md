@@ -84,13 +84,30 @@ npm run dev
 ```
 Open `http://localhost:3000`. All API requests proxy through `/api/backend/*`.
 
-### 5. Provision Per-User MCP Keys & Run Streamable HTTP `/mcp` + Gemini API Agent
+### 5. Provision Per-User MCP Keys & Connect Claude Desktop or Gemini
 Generate separate hashed MCP bearer tokens for User A and User B:
 ```bash
-python -m backend.scripts.provision_mcp_key --email usera@gmail.com --label "User A Gemini"
-python -m backend.scripts.provision_mcp_key --email userb@gmail.com --label "User B Gemini"
+python -m backend.scripts.provision_mcp_key --email usera@gmail.com --label "User A MCP"
+python -m backend.scripts.provision_mcp_key --email userb@gmail.com --label "User B MCP"
 ```
-Start the Streamable HTTP MCP server:
+
+#### Option A: Claude Desktop (Recommended for Demo)
+Point `claude_desktop_config.json` to `mcp_server/stdio_bridge.py` (bridges Claude Desktop `stdio` directly to `https://shared-calendar-mcp.vercel.app/mcp`) or `npx -y mcp-remote`:
+```json
+{
+  "mcpServers": {
+    "shared-calendar": {
+      "command": "python",
+      "args": ["-m", "mcp_server.stdio_bridge", "--env-file", ".env.user_a"],
+      "env": { "PYTHONPATH": "." }
+    }
+  }
+}
+```
+*(Or on any second machine without cloning the repo, use `npx -y mcp-remote https://shared-calendar-mcp.vercel.app/mcp --header "Authorization:${AUTH_HEADER}"` with `AUTH_HEADER="Bearer <MCP_API_KEY>"`.)*
+
+#### Option B: Streamable HTTP `/mcp` + Gemini API Agent
+Start the Streamable HTTP MCP server locally (or use `https://shared-calendar-mcp.vercel.app/mcp`):
 ```bash
 pip install -r mcp_server/requirements.txt
 uvicorn mcp_server.http_server:app --reload --port 8001
