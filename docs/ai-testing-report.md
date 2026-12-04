@@ -67,7 +67,7 @@
 
 | Check | Command / Target | Observed Result |
 | --- | --- | --- |
-| Backend & MCP unit/integration tests | `python -m pytest backend/tests mcp_server/tests -v` | **21 passed** in 3.64s (using `InMemoryStorage` and `FakeGoogleCalendarClient`) |
+| Backend & MCP unit/integration tests | `python -m pytest backend/tests mcp_server/tests -v` | **22 passed** in 8.66s (including `test_demo_reviewer_readonly_flow`, using `InMemoryStorage` and `FakeGoogleCalendarClient`) |
 | Standalone root-dir import check | `cd backend && python -c "import app"` | **Passed** (`Shared Google Calendar Scheduling API`) |
 | Live Gemini voice add + cross-user conflict | `python -m mcp_server.gemini_agent --env-file .env.user_a` | **Observed** User A booking + conflict detection against User B (`8:00 AM–1:00 PM`) with 2 API alternatives |
 | Frontend TypeScript / Lint / Build | `cd frontend && npx tsc --noEmit && npm run lint && npm run build` | **Passed** (`Next.js 15.5.29`, 0 warnings/errors) |

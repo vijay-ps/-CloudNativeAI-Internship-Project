@@ -6,6 +6,7 @@ A multi-user Shared Google Calendar application with real-time timezone-aware co
 
 ## Live Vercel Deployments
 - **Frontend Web App**: https://shared-calendar-web-alpha.vercel.app
+  - Includes **View as Demo Reviewer (Read-Only)** on the sign-in card for instant 1-click read-only inspection (no Google password or OAuth test-user wait required), alongside **Sign in with Google** for User A & User B.
 - **Backend Scheduling API**: https://shared-calendar-api.vercel.app
 - **Remote Streamable HTTP MCP Server**: https://shared-calendar-mcp.vercel.app/mcp
 
