@@ -590,3 +590,59 @@ def test_stale_lock_recovery_and_taken_suggestion_before_save(test_env) -> None:
         assert all(
             a["start"] != alt_1530["start"] for a in r_b_retry.json()["alternatives"]
         )
+
+
+def test_demo_reviewer_readonly_flow(test_env) -> None:
+    app, settings, _storage, fake_google, _clock = test_env
+    settings.demo_viewer_enabled = True
+    settings.demo_viewer_user_sub = "sub_a"
+    fake_google.seed_event(
+        {
+            "id": "demo_evt_1",
+            "summary": "A Scheduled Sync",
+            "start": {"dateTime": "2026-12-10T11:00:00+05:30"},
+            "end": {"dateTime": "2026-12-10T12:00:00+05:30"},
+        }
+    )
+
+    with TestClient(app) as client:
+        r_demo = client.post(
+            "/auth/demo",
+            headers={"Origin": settings.frontend_origin},
+        )
+        assert r_demo.status_code == 204
+        assert settings.session_cookie_name in client.cookies
+
+        r_me = client.get("/me")
+        assert r_me.status_code == 200
+        me = r_me.json()
+        assert me["role"] == "readonly"
+        assert me["displayName"] == "Demo Reviewer"
+        assert me["email"] == ""
+
+        r_events = client.get(
+            "/events",
+            params={
+                "from": "2026-12-10T00:00:00+05:30",
+                "to": "2026-12-11T00:00:00+05:30",
+            },
+        )
+        assert r_events.status_code == 200
+        evts = r_events.json()["events"]
+        assert len(evts) == 1
+        assert evts[0]["canEdit"] is False
+
+        r_create = client.post(
+            "/events",
+            headers={
+                "Origin": settings.frontend_origin,
+                "Idempotency-Key": "demo-write-1",
+            },
+            json={
+                "title": "Blocked Demo Write",
+                "start": "2026-12-10T14:00:00+05:30",
+                "end": "2026-12-10T15:00:00+05:30",
+                "timeZone": "Asia/Kolkata",
+            },
+        )
+        assert r_create.status_code == 403

@@ -12,6 +12,7 @@ import {
   fetchMe,
   getGoogleLoginHref,
   logoutApi,
+  startDemoSession,
 } from "@/lib/api";
 import { formatTimeShort } from "@/lib/timezone";
 import { EditorDraft, EventEditorModal } from "@/components/EventEditorModal";
@@ -45,6 +46,7 @@ export function CalendarApp() {
   const [me, setMe] = useState<MeResponse | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [demoLoading, setDemoLoading] = useState(false);
 
   const [viewType, setViewType] = useState<"timeGridWeek" | "timeGridDay">("timeGridDay");
   const [range, setRange] = useState<{ from: string; to: string } | null>(null);
@@ -281,6 +283,28 @@ export function CalendarApp() {
           <a className="btn-primary auth-btn" href={getGoogleLoginHref(false)}>
             Sign in with Google
           </a>
+          <button
+            type="button"
+            className="btn-secondary auth-btn"
+            style={{ marginTop: "10px" }}
+            disabled={demoLoading}
+            onClick={async () => {
+              setDemoLoading(true);
+              setAuthError(null);
+              try {
+                await startDemoSession();
+                await loadSession();
+              } catch (err) {
+                setAuthError(
+                  err instanceof Error ? err.message : "Unable to start demo session."
+                );
+              } finally {
+                setDemoLoading(false);
+              }
+            }}
+          >
+            {demoLoading ? "Opening Read-Only Demo…" : "View as Demo Reviewer (Read-Only)"}
+          </button>
           <p className="auth-footnote">
             Strictly a manual shared calendar &mdash; natural-language and voice scheduling run
             via Claude Desktop / Gemini MCP.

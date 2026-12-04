@@ -177,6 +177,16 @@ export async function deleteEventApi(
   }
 }
 
+export async function startDemoSession(): Promise<void> {
+  const res = await fetch(`${API_BASE}/auth/demo`, {
+    method: "POST",
+    credentials: "include",
+  });
+  if (!res.ok) {
+    throw await parseError(res);
+  }
+}
+
 export async function logoutApi(): Promise<void> {
   await fetch(`${API_BASE}/auth/logout`, {
     method: "POST",

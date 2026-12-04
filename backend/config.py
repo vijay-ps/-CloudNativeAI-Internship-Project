@@ -31,6 +31,9 @@ class Settings(BaseSettings):
     allowed_user_emails: str = ""
     readonly_user_emails: str = ""
     user_labels_json: str = "{}"
+    demo_viewer_enabled: bool = False
+    demo_viewer_user_sub: str = ""
+    demo_viewer_display_name: str = "Demo Reviewer"
 
     shared_calendar_id: str = ""
     shared_calendar_name: str = "Shared Scheduler Demo"

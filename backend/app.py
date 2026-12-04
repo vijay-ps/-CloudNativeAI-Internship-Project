@@ -25,6 +25,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
 
 from backend.auth.security import (
+    DEMO_REVIEWER_SUB,
     create_google_login_url,
     exchange_and_verify_google_code,
     get_valid_google_access_token,
@@ -302,6 +303,40 @@ def create_app(
             key=cfg.session_cookie_name,
             value=raw_session,
             max_age=cfg.session_ttl_seconds,
+            httponly=True,
+            secure=cfg.app_env in ("production", "staging"),
+            samesite="lax",
+            path="/",
+        )
+        return response
+
+    @app.post("/auth/demo", status_code=204, tags=["auth"])
+    async def auth_demo_reviewer(request: Request):
+        validate_mutation_origin(request, cfg)
+        if not cfg.demo_viewer_enabled or not cfg.demo_viewer_user_sub:
+            raise HTTPException(
+                status_code=403,
+                detail={
+                    "code": "DEMO_DISABLED",
+                    "message": "Read-only demo reviewer access is not enabled.",
+                },
+            )
+        now = service.now()
+        raw_session = secrets.token_urlsafe(32)
+        await store.create_session(
+            SessionRecord(
+                token_hash=hash_token(raw_session, cfg),
+                user_sub=DEMO_REVIEWER_SUB,
+                scope="readonly",
+                expires_at=now + timedelta(hours=2),
+                created_at=now,
+            )
+        )
+        response = Response(status_code=204)
+        response.set_cookie(
+            key=cfg.session_cookie_name,
+            value=raw_session,
+            max_age=7200,
             httponly=True,
             secure=cfg.app_env in ("production", "staging"),
             samesite="lax",

@@ -29,6 +29,8 @@ GOOGLE_SCOPES = [
     "https://www.googleapis.com/auth/calendar.readonly",
 ]
 
+DEMO_REVIEWER_SUB = "__demo_reviewer__"
+
 
 def _get_fernet(settings: Settings) -> Fernet:
     key = settings.token_encryption_key.strip()
@@ -400,6 +402,23 @@ async def resolve_actor(
             detail={"code": "SESSION_EXPIRED", "message": "Session expired. Please sign in again."},
         )
 
+    if session.user_sub == DEMO_REVIEWER_SUB:
+        if not settings.demo_viewer_enabled or not settings.demo_viewer_user_sub:
+            raise HTTPException(
+                status_code=401,
+                detail={"code": "SESSION_EXPIRED", "message": "Demo reviewer access is disabled."},
+            )
+        return ActorContext(
+            sub=DEMO_REVIEWER_SUB,
+            email="",
+            displayName=settings.demo_viewer_display_name,
+            role="readonly",
+            authType="session",
+            scope="readonly",
+            needsRelink=False,
+            issuedAt=session.created_at,
+        )
+
     user = await storage.get_user(session.user_sub)
     if user is None:
         raise HTTPException(
@@ -430,7 +449,12 @@ async def get_valid_google_access_token(
     force_refresh: bool = False,
 ) -> str:
     """Return a valid Google access token, refreshing with the encrypted refresh token if needed."""
-    user = await storage.get_user(user_sub)
+    effective_sub = (
+        settings.demo_viewer_user_sub
+        if user_sub == DEMO_REVIEWER_SUB
+        else user_sub
+    )
+    user = await storage.get_user(effective_sub)
     if user is None:
         raise HTTPException(
             status_code=401,
